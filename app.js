@@ -1,5 +1,6 @@
 // ==========================================================
-// app.js - Dia 3: abas, pedido, localStorage e vibração
+// app.js - Dia 4: abas, pedido, localStorage e vibração
+// (a câmera fica em camera.js)
 // ==========================================================
 
 // ---------- Utilidades ----------
@@ -42,6 +43,11 @@ function abrirTela(idTela) {
     aba.classList.toggle("ativa", aba.dataset.tela === idTela);
   }
   window.scrollTo(0, 0);
+
+  // Saiu da tela da câmera? Desliga a câmera para economizar bateria
+  if (idTela !== "tela-camera") {
+    desligarCamera(); // função que está em camera.js
+  }
 }
 
 for (const aba of abas) {
@@ -54,6 +60,8 @@ for (const aba of abas) {
 
 const listaProdutos = document.querySelector("#lista-produtos");
 const botoesFiltro = document.querySelectorAll(".filtro");
+const campoBusca = document.querySelector("#busca-produto");
+let categoriaAtual = "Todos";
 
 function criarCard(produto) {
   const card = document.createElement("article");
@@ -111,6 +119,12 @@ function salvarPedido() {
 
 // Cada item do pedido: { id, nome, preco, quantidade }
 let pedido = carregarPedido();
+
+const campoObservacao = document.querySelector("#observacao-pedido");
+campoObservacao.value = localStorage.getItem("observacaoPedido") || "";
+campoObservacao.addEventListener("input", function () {
+  localStorage.setItem("observacaoPedido", campoObservacao.value);
+});
 
 function adicionarAoPedido(produto) {
   // Procura se o produto já está no pedido
@@ -195,6 +209,7 @@ function mostrarPedido() {
   contador.hidden = quantidadeTotal === 0;
 
   document.querySelector("#btn-finalizar").disabled = pedido.length === 0;
+  document.querySelector("#btn-compartilhar-pedido").disabled = pedido.length === 0;
 }
 
 function finalizarPedido() {
